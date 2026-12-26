@@ -21,9 +21,12 @@ public final class GlStateBackup implements AutoCloseable {
 	private final int blendDstRgb;
 	private final int blendSrcAlpha;
 	private final int blendDstAlpha;
+	private final float polygonOffsetFactor;
+	private final float polygonOffsetUnits;
 	private final boolean depthTest;
 	private final boolean cullEnabled;
 	private final boolean blendEnabled;
+	private final boolean polygonOffsetEnabled;
 	private final boolean depthMask;
 	private boolean restored;
 
@@ -38,9 +41,12 @@ public final class GlStateBackup implements AutoCloseable {
 		blendDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
 		blendSrcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
 		blendDstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
+		polygonOffsetFactor = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_FACTOR);
+		polygonOffsetUnits = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_UNITS);
 		depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
 		cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
 		blendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
+		polygonOffsetEnabled = GL11.glIsEnabled(GL11.GL_POLYGON_OFFSET_FILL);
 		depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
 	}
 
@@ -61,9 +67,11 @@ public final class GlStateBackup implements AutoCloseable {
 		GL11.glCullFace(cullFace);
 		GL11.glFrontFace(frontFace);
 		GL14.glBlendFuncSeparate(blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha);
+		GL11.glPolygonOffset(polygonOffsetFactor, polygonOffsetUnits);
 		setEnabled(GL11.GL_DEPTH_TEST, depthTest);
 		setEnabled(GL11.GL_CULL_FACE, cullEnabled);
 		setEnabled(GL11.GL_BLEND, blendEnabled);
+		setEnabled(GL11.GL_POLYGON_OFFSET_FILL, polygonOffsetEnabled);
 		GL11.glDepthMask(depthMask);
 	}
 

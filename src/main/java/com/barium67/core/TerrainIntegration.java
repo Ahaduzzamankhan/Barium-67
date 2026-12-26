@@ -90,6 +90,13 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 					"Barium 67 companion mode: terrain overlay, mesh workers, and GPU buffers stay off; "
 							+ "{} handles terrain rendering. Frame stats and benchmark reports stay active.",
 					String.join(", ", otherRenderers));
+			if (engine.config().experimentalTerrainRenderer()) {
+				Barium67.LOGGER.warn(
+						"experimentalTerrainRenderer=true is ignored because {} is installed. "
+								+ "Barium 67 renders no terrain in companion mode. Remove other renderer mods "
+								+ "to test the Barium overlay.",
+						String.join(", ", otherRenderers));
+			}
 			return;
 		}
 		BariumConfig config = engine.config();

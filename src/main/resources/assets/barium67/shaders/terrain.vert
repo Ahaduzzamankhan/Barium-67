@@ -11,16 +11,8 @@ uniform vec3 uSectionOffset;
 out vec4 vColor;
 out vec2 vLight;
 out float vShade;
+out float vAo;
 out float vDistance;
-
-const vec3 NORMALS[6] = vec3[6](
-	vec3(0.0, -1.0, 0.0),
-	vec3(0.0, 1.0, 0.0),
-	vec3(0.0, 0.0, -1.0),
-	vec3(0.0, 0.0, 1.0),
-	vec3(-1.0, 0.0, 0.0),
-	vec3(1.0, 0.0, 0.0)
-);
 
 void main() {
 	vec3 local = vec3(
@@ -29,10 +21,8 @@ void main() {
 		float((aPosition >> 18) & 511)
 	) / 16.0;
 
-	int normalIndex = (aPosition >> 27) & 7;
-	vec3 normal = NORMALS[normalIndex];
-	// Normal is decoded for future use; tint color already includes face shading.
-	float normalDotLight = max(dot(normal, vec3(0.0, 1.0, 0.0)), 0.0);
+	// AO is packed in the top two bits. Mask first so the arithmetic shift is safe.
+	vAo = float((aPosition >> 30) & 3) / 3.0;
 
 	vec2 uv = vec2(
 		float((aUv >> 8) & 4095),
@@ -50,7 +40,6 @@ void main() {
 		float((aLight >> 4) & 15)
 	) / 15.0;
 	vShade = float((aLight >> 8) & 255) / 255.0;
-	vShade = clamp(vShade + normalDotLight * 0.0, 0.0, 1.0);
 
 	vec3 relative = local + uSectionOffset;
 	vDistance = length(relative);

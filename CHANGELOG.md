@@ -2,6 +2,15 @@
 
 All notable changes to Barium 67 are recorded here.
 
+## [0.1.3] - 2026-12-26
+
+### Fixed
+
+- Overlay no longer z-fights with vanilla terrain; a polygon offset makes the preview win the depth test, and the offset state is saved and restored.
+- Removed unconditional depth-mask and blend resets after the overlay draw that could fight the restored OpenGL state.
+- Overlay lighting now applies vertex ambient occlusion, uses a brighter minimum light so caves and night stay readable, and no longer goes near-black.
+- Companion mode now logs a warning when `experimentalTerrainRenderer=true` is set while Sodium or another renderer mod is installed, so it is clear that Barium draws no terrain in that mode.
+
 ## [0.1.2] - 2026-12-26
 
 ### Changed

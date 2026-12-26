@@ -116,6 +116,10 @@ public final class GlTerrainRenderer implements MeshUploadSink, AutoCloseable {
 			GL11.glEnable(GL11.GL_CULL_FACE);
 			GL11.glCullFace(GL11.GL_BACK);
 			GL11.glFrontFace(GL11.GL_CCW);
+			// Win the depth test against vanilla geometry in the same spot so the preview
+			// does not z-fight. The offset is restored by GlStateBackup.
+			GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
+			GL11.glPolygonOffset(-1.0f, -1.0f);
 
 			for (MeshLayer layer : MeshLayer.values()) {
 				ShaderManager.Variant variant = switch (layer) {
@@ -162,8 +166,7 @@ public final class GlTerrainRenderer implements MeshUploadSink, AutoCloseable {
 			}
 		}
 
-		GL11.glDepthMask(true);
-		GL11.glDisable(GL11.GL_BLEND);
+		// GlStateBackup.close() already restored depth mask, blend, and all other state.
 		drawCalls += calls;
 		return calls;
 	}

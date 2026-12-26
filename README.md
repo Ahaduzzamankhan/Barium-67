@@ -16,7 +16,7 @@ The mod icon is made from a vector source, [icon.svg](src/main/resources/assets/
 | Java | 25 (Temurin), release target 25 |
 | Graphics API | OpenGL only |
 
-## Current status: v0.1.2, custom OpenGL pipeline as an opt-in overlay
+## Current status: v0.1.3, custom OpenGL pipeline as an opt-in overlay
 
 Barium 67 now contains a working custom rendering pipeline in code: world extraction, greedy meshing on worker threads, GLSL shaders, OpenGL VBO/EBO uploads, and raw OpenGL draw submission. The complete list:
 
@@ -41,12 +41,13 @@ Barium 67 now contains a working custom rendering pipeline in code: world extrac
 - **Incremental rebuilds plus periodic refresh.** Client block changes mark the affected section (and border neighbor sections) dirty through a `LevelChunk` mixin, and dirty sections are re-extracted within the per-tick budget. In-range sections also refresh every 600 ticks as a safety net. Unloaded changes outside the candidate radius wait for entry into range.
 - **Runtime verification pending.** The modules compile and pass unit tests. The overlay has not yet been visually verified on a GPU in this environment. Keep `experimentalTerrainRenderer=false` unless you are testing it.
 - **No benchmark comparison against Vanilla or Sodium has been run.** See [docs/BENCHMARKING.md](docs/BENCHMARKING.md).
+- **Do not test the overlay while Sodium or another renderer mod is installed.** Remove them first or use a separate game folder. Barium draws no terrain in companion mode.
 
 ## Compatibility with Sodium and other renderer mods
 
 Barium 67 works alongside Sodium, Embeddium, Rubidium, Iris, Oculus, and OptiFine. It does not declare a loader conflict with them.
 
-- **Companion mode:** when one of these mods is present, that mod keeps terrain rendering. Barium 67 turns off its overlay, mesh workers, and GPU buffers. It adds no duplicate terrain and no extra render work, so it does not lower the other mod's FPS.
+- **Companion mode:** when one of these mods is present, that mod keeps terrain rendering. Barium 67 turns off its overlay, mesh workers, and GPU buffers. It adds no duplicate terrain and no extra render work, so it does not lower the other mod's FPS. **Barium draws no terrain in this mode.** Setting `experimentalTerrainRenderer=true` does nothing while Sodium and friends are installed; the log shows a warning.
 - **What Barium still does:** light frame statistics (`FRAME_STATS`) and the shutdown benchmark report stay active. You can turn them off with `frameInstrumentation=false` and `writeBenchmarkReport=false` for zero Barium work.
 - **No FPS gain from Barium in companion mode:** Sodium and similar mods provide the FPS gain. Barium does not claim to make them faster. Do not run two terrain renderers at once.
 - **Without other renderers:** `experimentalTerrainRenderer=true` enables Barium 67's own experimental overlay. It is off by default.
@@ -77,7 +78,7 @@ On Windows:
 gradlew.bat build
 ```
 
-Output: `build/libs/barium67-0.1.2.jar`.
+Output: `build/libs/barium67-0.1.3.jar`.
 
 Run the unit tests:
 
@@ -96,7 +97,7 @@ The development client uses the `run/` directory (ignored by Git). The mod write
 ## Install
 
 1. Install Fabric Loader 0.20.1 for Minecraft 26.4.1.
-2. Put Fabric API 0.170.0+26.4.1 or newer and `barium67-0.1.2.jar` into the mods folder. For Sodium to give its FPS gain, also put Sodium for 26.4.1 in the mods folder.
+2. Put Fabric API 0.170.0+26.4.1 or newer and `barium67-0.1.3.jar` into the mods folder. For Sodium to give its FPS gain, also put Sodium for 26.4.1 in the mods folder.
 3. Start Minecraft, set Graphics API to OpenGL, and restart.
 
 ## Configuration
