@@ -2,6 +2,18 @@
 
 All notable changes to Barium 67 are recorded here.
 
+## [Unreleased]
+
+### Added
+
+- Mod icon: vector source `assets/barium67/icon.svg`, rendered to `assets/barium67/icon.png` (128x128) and declared in `fabric.mod.json`.
+- Incremental terrain rebuilds: `LevelChunkMixin` marks the changed section and touched border neighbors dirty on client block changes.
+- Conflict guard: when Sodium, Embeddium, Rubidium, Iris, Oculus, or OptiFine is loaded, Barium 67 logs a warning and keeps the experimental terrain overlay disabled while vanilla and the other renderer stay active.
+
+### Fixed
+
+- `gradlew` executable bit in Git so the Linux CI job can run it.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

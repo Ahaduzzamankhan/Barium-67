@@ -3,7 +3,7 @@
 	"id": "barium67",
 	"version": "${version}",
 	"name": "Barium 67",
-	"description": "A high-performance OpenGL rendering engine for Minecraft 26.4.1. Phase 1-2 foundation: engine lifecycle, capability detection, and frame-time instrumentation. Vanilla rendering is preserved.",
+	"description": "A custom OpenGL rendering engine for Minecraft 26.4.1. Includes instrumentation, greedy meshing, GLSL shaders, and an opt-in experimental terrain overlay with safe vanilla fallback.",
 	"authors": [
 		"Barium 67 contributors"
 	],
@@ -12,6 +12,7 @@
 		"sources": "https://github.com/Ahaduzzamankhan/Barium-67"
 	},
 	"license": "MIT",
+	"icon": "assets/barium67/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"main": [

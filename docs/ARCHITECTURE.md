@@ -13,7 +13,7 @@ The project is one Fabric Loom module. Packages separate responsibilities, and a
 | `com.barium67` | Entrypoints, mod id, logger | Implemented |
 | `com.barium67.core` | Engine lifecycle, configuration, capability detection, terrain integration, resource reload listener | Implemented |
 | `com.barium67.benchmark` | Frame-time sampling, statistics, CSV session report | Implemented |
-| `com.barium67.mixin.client` | Minecraft integration | Frame and world-render instrumentation only |
+| `com.barium67.mixin.client` | Minecraft integration | Frame/world-render instrumentation and block-change notifications |
 | `com.barium67.world` | Section keys/snapshots, Minecraft extractor, frustum, visibility tracker | Implemented; full-cube blocks only |
 | `com.barium67.mesh` | Face culling, greedy meshing, vertex format, validation, async scheduler | Implemented |
 | `com.barium67.gpu` | OpenGL buffers, upload queue, capability flags, state backup, overlay renderer | Implemented; opt-in experimental overlay |
@@ -70,7 +70,7 @@ Minecraft ClientLevel (render thread)
 
 Vanilla terrain still draws first and stays enabled. The custom overlay draws on top, so early builds can show double geometry or z-fighting. This is expected for the experimental stage and is documented in the README.
 
-Sections outside `extractionRadius` are removed from the scheduler, upload queue, and GPU. Sections in range are refreshed every 600 ticks. There is no block-change incremental rebuild yet.
+Sections outside `extractionRadius` are removed from the scheduler, upload queue, and GPU. Client block changes mark the changed section and any touched border neighbor sections dirty, and those sections are re-extracted within the per-tick budget. Sections in range also refresh every 600 ticks as a safety net. When another renderer mod (Sodium, Embeddium, Rubidium, Iris, Oculus, OptiFine) is loaded, the overlay stays off and logs a warning.
 
 ## Threading rules
 
@@ -91,6 +91,7 @@ Sections outside `extractionRadius` are removed from the scheduler, upload queue
 | `ClientTickEvents.END_CLIENT_TICK` | `onEndTick(Minecraft)` | Budgeted extraction and result polling |
 | `LevelRenderEvents.AFTER_RENDER_PASS` | `LevelTerrainRenderContext` | Custom overlay draw after vanilla pass |
 | `ResourceManagerHelper` reload listener | `IdentifiableResourceReloadListener` | Sets shader reload flag only |
+| `LevelChunk#setBlockState(BlockPos, BlockState, int)` | return-level mixin | Marks the affected section and border neighbors dirty for rebuild |
 | `ClientLevel.getChunkSource().getChunkNow(cx,cz)` | `ChunkSource` | Loaded chunk lookup for extraction |
 | `ChunkAccess.getSections()`, `LevelChunkSection.getBlockState` | chunk section storage | Block state reads |
 | `Block.isShapeFullBlock`, `BlockState.getRenderShape`, `Block.getId`, `BlockState.getMapColor`, `Level.getRawBrightness` | world APIs | Block classification and primitive attributes |

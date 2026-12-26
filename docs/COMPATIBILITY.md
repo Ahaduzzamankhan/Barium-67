@@ -32,8 +32,8 @@ Yarn metadata for 26.4.1 returned an empty list, and Fabric's 26.4 notes confirm
 - **Environment:** client only. The mod does not add server-side rendering behavior.
 - **Resource packs:** vanilla rendering is untouched by default. Barium 67's own shaders are loaded from mod resources; a client resource reload sets a flag that clears the shader cache on the render thread. Packs cannot currently override Barium 67 shaders.
 - **Modded block models and geometry:** not supported by the overlay. Modded blocks that are not full cubes with `RenderShape.MODEL` are classified `UNSUPPORTED` and stay on the vanilla path. Modded full cubes with custom baked geometry are approximated as cubes.
-- **Sodium and other renderer mods:** not tested alongside Barium 67. They are benchmark references only.
-- **World edits:** the overlay refreshes sections every 600 ticks, so block edits are not reflected immediately in the overlay.
+- **Sodium and other renderer mods:** Barium 67 is not compatible with Sodium, Embeddium, Rubidium, Iris, Oculus, or OptiFine yet. When one of these mod IDs is loaded, Barium 67 logs a warning and disables the experimental terrain overlay. Vanilla and the other renderer stay active; frame instrumentation still runs. Test and benchmark each renderer separately.
+- **World edits:** client block changes mark the changed section and touched border neighbor sections dirty, and they rebuild within the extraction budget. In-range sections also refresh every 600 ticks. Edits outside the extraction radius are picked up when the section enters range.
 - **World changes:** scheduler, upload queue, GPU buffers, and candidate lists are cleared and rebuilt when the client level changes.
 
 ## Known limitations
@@ -43,4 +43,4 @@ Yarn metadata for 26.4.1 returned an empty list, and Fabric's 26.4 notes confirm
 - Fluids, block entities, non-cube shapes, and non-MODEL render shapes are unsupported by the custom overlay.
 - Entity visibility preparation is CPU-only; entity rendering is vanilla.
 - The mixins target exact 26.4.1 descriptors; other Minecraft versions are unsupported.
-- The mod builds and unit tests pass. Runtime visual behavior of the overlay has not yet been verified on a GPU in the development environment.
+- The mod builds and unit tests pass, and the default safe mode was verified to start on an OpenGL client. Runtime visual behavior of the experimental overlay has not yet been verified on a GPU in the development environment.

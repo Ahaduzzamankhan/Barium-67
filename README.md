@@ -4,6 +4,8 @@ Barium 67 is a custom OpenGL rendering engine for **Minecraft: Java Edition 26.4
 The goal is stable frame times, lower CPU and memory overhead, and fewer unnecessary GPU operations.
 It is not a settings-only optimization mod.
 
+The mod icon is made from a vector source, [icon.svg](src/main/resources/assets/barium67/icon.svg), rendered to [icon.png](src/main/resources/assets/barium67/icon.png) at 128x128.
+
 | Component | Version |
 | --- | --- |
 | Minecraft | 26.4.1 |
@@ -36,9 +38,18 @@ Barium 67 now contains a working custom rendering pipeline in code: world extrac
 - **Experimental overlay only.** Vanilla terrain, entities, and block entities still render. Barium 67 does not replace vanilla terrain yet, so this release is not expected to be faster than vanilla and should not be benchmarked as a replacement renderer.
 - **Full-cube blocks only.** Fluids, block entities, non-model render shapes, and non-cube shapes (stairs, slabs, fences, plants, doors) are classified `UNSUPPORTED` and stay on the vanilla path.
 - **Approximate appearance.** Textures use the block's map color, not the real texture atlas. Lighting uses raw block brightness and directional vertex lighting, not vanilla's full light pipeline. Ambient occlusion is computed geometrically. Custom fog is simple distance fog.
-- **Periodic refresh, not block-change tracking.** Sections are re-extracted every 600 ticks (30 seconds) when in range; edits are not picked up immediately.
+- **Incremental rebuilds plus periodic refresh.** Client block changes mark the affected section (and border neighbor sections) dirty through a `LevelChunk` mixin, and dirty sections are re-extracted within the per-tick budget. In-range sections also refresh every 600 ticks as a safety net. Unloaded changes outside the candidate radius wait for entry into range.
 - **Runtime verification pending.** The modules compile and pass unit tests. The overlay has not yet been visually verified on a GPU in this environment. Keep `experimentalTerrainRenderer=false` unless you are testing it.
 - **No benchmark comparison against Vanilla or Sodium has been run.** See [docs/BENCHMARKING.md](docs/BENCHMARKING.md).
+
+## Compatibility with Sodium and other renderer mods
+
+Barium 67 is **not compatible with Sodium, Embeddium, Rubidium, Iris, Oculus, or OptiFine** yet. They replace the same terrain rendering path, so running them together can cause crashes, visual errors, or wrong benchmark results.
+
+- If another renderer mod is detected, Barium 67 logs a warning and keeps the experimental terrain overlay off. Vanilla and the other renderer stay active. Frame instrumentation still runs.
+- Test and benchmark each renderer separately.
+- Other mods that only add blocks, items, or entities are allowed. Modded blocks stay on the vanilla path unless they are full cubes with standard block models.
+- See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the full list.
 
 ## Important: OpenGL only
 

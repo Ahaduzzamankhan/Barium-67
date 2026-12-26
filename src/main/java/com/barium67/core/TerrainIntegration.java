@@ -16,10 +16,14 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderConte
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -27,9 +31,11 @@ import org.joml.Matrix4f;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Connects Minecraft's render-thread state to the Barium 67 engine modules.
@@ -49,6 +55,11 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 	private static final long UPLOAD_BUDGET_NANOS = 2_000_000L;
 	private static final int MAX_UPLOADS_PER_FRAME = 8;
 	private static final int MAX_RESULTS_PER_TICK = 16;
+	private static final String[] OTHER_RENDERER_MODS = {
+			"sodium", "embeddium", "rubidium", "iris", "oculus", "optifine"
+	};
+
+	private static volatile TerrainIntegration activeInstance;
 
 	private final BariumEngine engine;
 	private final Matrix4f viewProjection = new Matrix4f();
@@ -63,6 +74,7 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 	private ClientLevel lastLevel;
 	private SectionKey candidateCenter;
 	private List<SectionKey> candidates = List.of();
+	private Set<SectionKey> candidateSet = Set.of();
 	private long tickCounter;
 	private boolean active;
 	private boolean renderError;
@@ -84,6 +96,21 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 			return;
 		}
 
+		List<String> otherRenderers = new ArrayList<>();
+		for (String modId : OTHER_RENDERER_MODS) {
+			if (FabricLoader.getInstance().isModLoaded(modId)) {
+				otherRenderers.add(modId);
+			}
+		}
+		if (!otherRenderers.isEmpty()) {
+			Barium67.LOGGER.warn(
+					"Detected another renderer mod ({}). Barium 67 is not compatible with Sodium or other renderer mods, "
+							+ "so the experimental terrain overlay is disabled. Vanilla and the other renderer stay active. "
+							+ "Test each renderer separately for benchmarks.",
+					otherRenderers);
+			return;
+		}
+
 		int workers = Math.max(1, Math.min(2, Runtime.getRuntime().availableProcessors() / 2));
 		this.shaders = new ShaderManager();
 		this.extractor = new MinecraftSectionExtractor();
@@ -91,6 +118,7 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 		this.uploadQueue = new GpuUploadQueue(256);
 		this.renderer = new GlTerrainRenderer(shaders);
 		this.active = true;
+		activeInstance = this;
 		Barium67.LOGGER.info(
 				"Experimental custom terrain overlay active: {} mesh workers, radius={} chunks, budget={} sections/tick. "
 						+ "Vanilla terrain stays visible; Barium meshes are drawn as an overlay.",
@@ -147,6 +175,60 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 		}
 		keys.sort(Comparator.comparingDouble(key -> key.distanceSquared(cameraPos.x, cameraPos.y, cameraPos.z)));
 		candidates = keys;
+		candidateSet = new HashSet<>(keys);
+	}
+
+	/**
+	 * Called from the LevelChunk mixin on the render thread when a client block changes.
+	 */
+	public static void onBlockChanged(LevelChunk chunk, BlockPos pos) {
+		TerrainIntegration integration = activeInstance;
+		if (integration != null) {
+			integration.markDirty(chunk, pos);
+		}
+	}
+
+	private void markDirty(LevelChunk chunk, BlockPos pos) {
+		if (!active || lastLevel == null || chunk == null || pos == null || chunk.getLevel() != lastLevel) {
+			return;
+		}
+		int sectionIndex = chunk.getSectionIndex(pos.getY());
+		if (sectionIndex < 0 || sectionIndex >= chunk.getSections().length) {
+			return;
+		}
+		int sectionY = chunk.getSectionYFromSectionIndex(sectionIndex);
+		ChunkPos chunkPos = chunk.getPos();
+		int chunkX = chunkPos.x();
+		int chunkZ = chunkPos.z();
+		markDirtyIfCandidate(new SectionKey(chunkX, sectionY, chunkZ));
+
+		int localX = pos.getX() & 15;
+		int localY = pos.getY() & 15;
+		int localZ = pos.getZ() & 15;
+		if (localX == 0) {
+			markDirtyIfCandidate(new SectionKey(chunkX - 1, sectionY, chunkZ));
+		}
+		if (localX == 15) {
+			markDirtyIfCandidate(new SectionKey(chunkX + 1, sectionY, chunkZ));
+		}
+		if (localZ == 0) {
+			markDirtyIfCandidate(new SectionKey(chunkX, sectionY, chunkZ - 1));
+		}
+		if (localZ == 15) {
+			markDirtyIfCandidate(new SectionKey(chunkX, sectionY, chunkZ + 1));
+		}
+		if (localY == 0) {
+			markDirtyIfCandidate(new SectionKey(chunkX, sectionY - 1, chunkZ));
+		}
+		if (localY == 15) {
+			markDirtyIfCandidate(new SectionKey(chunkX, sectionY + 1, chunkZ));
+		}
+	}
+
+	private void markDirtyIfCandidate(SectionKey key) {
+		if (candidateSet.contains(key)) {
+			lastExtractedTick.remove(key);
+		}
 	}
 
 	private void pruneOutsideCandidates() {
@@ -236,6 +318,8 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 			renderer.draw(params);
 		} catch (RuntimeException | LinkageError e) {
 			renderError = true;
+			active = false;
+			activeInstance = null;
 			Barium67.LOGGER.error("Experimental Barium terrain overlay failed; it is now disabled and vanilla rendering stays active", e);
 		}
 	}
@@ -243,6 +327,7 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 	private void clearWorldData() {
 		lastExtractedTick.clear();
 		candidates = List.of();
+		candidateSet = Set.of();
 		candidateCenter = null;
 		if (scheduler != null) {
 			scheduler.close();
@@ -271,6 +356,9 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 
 	public void shutdown() {
 		active = false;
+		if (activeInstance == this) {
+			activeInstance = null;
+		}
 		if (scheduler != null) {
 			scheduler.close();
 			scheduler = null;
@@ -297,6 +385,7 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 		}
 		lastExtractedTick.clear();
 		candidates = List.of();
+		candidateSet = Set.of();
 		candidateCenter = null;
 		lastLevel = null;
 	}

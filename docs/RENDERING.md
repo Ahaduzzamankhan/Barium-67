@@ -67,8 +67,8 @@ Vertex format is 16 bytes per vertex: packed position and normal/AO, UV and tile
 
 - The overlay does not replace vanilla terrain; both draw, so double geometry and z-fighting can appear.
 - Appearance is approximate: map colors instead of textures, raw block brightness/directional lighting, geometric AO, simple distance fog.
-- No block-change incremental rebuilds; in-range sections refresh every 600 ticks.
+- Block-change rebuilds come from a `LevelChunk.setBlockState` mixin. In-range sections also refresh every 600 ticks. Work outside `extractionRadius` is ignored until the section enters range.
 - No texture atlas binding, biome tinting, or vanilla-compatible lighting model yet.
 - Entities, block entities, particles, sky, and weather stay vanilla. `EntityVisibilityPreparer` only prepares CPU visibility boxes.
 - OpenGL capability flags are queried, but optional fast paths (persistent mapping, indirect/multi-draw) are not used yet.
-- Visual behavior of the overlay has not yet been verified in a running client on a GPU; only compilation and unit tests are verified.
+- Visual behavior of the overlay has not yet been verified in a running client on a GPU. The default safe mode has been verified to start on an OpenGL client; only compilation and unit tests cover the overlay path.
