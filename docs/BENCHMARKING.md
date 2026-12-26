@@ -10,7 +10,7 @@ Performance must be measured, not guessed. Barium 67 does not publish fabricated
 | Sodium (version matched to 26.4.x) | Competitive reference |
 | Barium 67 | Candidate |
 
-Sodium must be tested separately from Barium 67. Running both together is not a valid comparison.
+Barium 67 can load alongside Sodium, Embeddium, Rubidium, Iris, Oculus, and OptiFine. For benchmark comparisons, run each renderer in its own setup anyway. Running both renderers together measures their combined overlay, not a replacement renderer.
 
 **Important:** in v0.1.0 the Barium 67 custom pipeline is an experimental **overlay**. Vanilla terrain still renders underneath, so current numbers measure instrumentation overhead plus optional overlay cost. They must not be presented as a replacement-renderer speedup. Meaningful comparisons need a release that replaces vanilla terrain.
 

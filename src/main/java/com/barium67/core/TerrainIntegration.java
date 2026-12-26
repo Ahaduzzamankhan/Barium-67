@@ -55,9 +55,6 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 	private static final long UPLOAD_BUDGET_NANOS = 2_000_000L;
 	private static final int MAX_UPLOADS_PER_FRAME = 8;
 	private static final int MAX_RESULTS_PER_TICK = 16;
-	private static final String[] OTHER_RENDERER_MODS = {
-			"sodium", "embeddium", "rubidium", "iris", "oculus", "optifine"
-	};
 
 	private static volatile TerrainIntegration activeInstance;
 
@@ -85,6 +82,11 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 
 	public void onClientStarted(Minecraft client) {
 		engine.setTerrainStatsProvider(this);
+		List<String> otherRenderers = RendererCompatibility.detect(FabricLoader.getInstance()::isModLoaded);
+		if (!otherRenderers.isEmpty()) {
+			Barium67.LOGGER.info("Barium 67 renderer compatibility: {}",
+					RendererCompatibility.describeCoexistence(otherRenderers));
+		}
 		BariumConfig config = engine.config();
 		if (!config.experimentalTerrainRenderer()) {
 			Barium67.LOGGER.info("Experimental custom terrain renderer is disabled (vanilla rendering stays active)");
@@ -93,21 +95,6 @@ public final class TerrainIntegration implements TerrainStatsProvider, Identifia
 		if (!engine.customRenderingAllowed()) {
 			Barium67.LOGGER.warn("Experimental custom terrain renderer needs the OpenGL backend and an enabled engine; "
 					+ "it is disabled and vanilla rendering stays active");
-			return;
-		}
-
-		List<String> otherRenderers = new ArrayList<>();
-		for (String modId : OTHER_RENDERER_MODS) {
-			if (FabricLoader.getInstance().isModLoaded(modId)) {
-				otherRenderers.add(modId);
-			}
-		}
-		if (!otherRenderers.isEmpty()) {
-			Barium67.LOGGER.warn(
-					"Detected another renderer mod ({}). Barium 67 is not compatible with Sodium or other renderer mods, "
-							+ "so the experimental terrain overlay is disabled. Vanilla and the other renderer stay active. "
-							+ "Test each renderer separately for benchmarks.",
-					otherRenderers);
 			return;
 		}
 

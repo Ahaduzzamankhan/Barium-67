@@ -2,17 +2,24 @@
 
 All notable changes to Barium 67 are recorded here.
 
-## [Unreleased]
+## [0.1.1] - 2026-12-26
 
 ### Added
 
 - Mod icon: vector source `assets/barium67/icon.svg`, rendered to `assets/barium67/icon.png` (128x128) and declared in `fabric.mod.json`.
 - Incremental terrain rebuilds: `LevelChunkMixin` marks the changed section and touched border neighbors dirty on client block changes.
-- Conflict guard: when Sodium, Embeddium, Rubidium, Iris, Oculus, or OptiFine is loaded, Barium 67 logs a warning and keeps the experimental terrain overlay disabled while vanilla and the other renderer stay active.
+- Renderer coexistence: `RendererCompatibility` detects Sodium, Embeddium, Rubidium, Iris, Oculus, OptiFine, and OptiFabric. Barium 67 declares no loader conflict, logs coexistence mode, keeps the other renderer active, and restores OpenGL state around uploads, removals, shader reloads, and draws.
+- Unit tests for renderer-mod detection.
+
+### Changed
+
+- Fabric API dependency lowered to `>=0.170.0`, so it accepts `0.170.0+26.4.1` and newer without an incompatibility error.
+- Documentation now describes coexistence with other renderer mods.
 
 ### Fixed
 
 - `gradlew` executable bit in Git so the Linux CI job can run it.
+- GL state is now saved and restored around GPU upload, removal, and shader reload operations, not only draw calls.
 
 ## [0.1.0] - 2026-12-26
 

@@ -11,7 +11,7 @@ The project is one Fabric Loom module. Packages separate responsibilities, and a
 | Package | Responsibility | Current state |
 | --- | --- | --- |
 | `com.barium67` | Entrypoints, mod id, logger | Implemented |
-| `com.barium67.core` | Engine lifecycle, configuration, capability detection, terrain integration, resource reload listener | Implemented |
+| `com.barium67.core` | Engine lifecycle, configuration, capability detection, renderer compatibility, terrain integration, resource reload listener | Implemented |
 | `com.barium67.benchmark` | Frame-time sampling, statistics, CSV session report | Implemented |
 | `com.barium67.mixin.client` | Minecraft integration | Frame/world-render instrumentation and block-change notifications |
 | `com.barium67.world` | Section keys/snapshots, Minecraft extractor, frustum, visibility tracker | Implemented; full-cube blocks only |
@@ -70,7 +70,7 @@ Minecraft ClientLevel (render thread)
 
 Vanilla terrain still draws first and stays enabled. The custom overlay draws on top, so early builds can show double geometry or z-fighting. This is expected for the experimental stage and is documented in the README.
 
-Sections outside `extractionRadius` are removed from the scheduler, upload queue, and GPU. Client block changes mark the changed section and any touched border neighbor sections dirty, and those sections are re-extracted within the per-tick budget. Sections in range also refresh every 600 ticks as a safety net. When another renderer mod (Sodium, Embeddium, Rubidium, Iris, Oculus, OptiFine) is loaded, the overlay stays off and logs a warning.
+Sections outside `extractionRadius` are removed from the scheduler, upload queue, and GPU. Client block changes mark the changed section and any touched border neighbor sections dirty, and those sections are re-extracted within the per-tick budget. Sections in range also refresh every 600 ticks as a safety net. When another renderer mod (Sodium, Embeddium, Rubidium, Iris, Oculus, OptiFine) is loaded, Barium 67 logs coexistence mode and keeps that renderer active; the optional overlay pass still works after the main pass, with OpenGL state saved and restored around uploads, removals, shader reloads, and draws.
 
 ## Threading rules
 
@@ -103,5 +103,6 @@ Mixin configuration: `src/main/resources/barium67.client.mixins.json`, compatibi
 - **No multi-backend abstraction.** OpenGL is the only target. Backend identification exists only to refuse unsafe GL calls when Minecraft runs Vulkan.
 - **No mappings.** Minecraft 26.x is unobfuscated, so no `mappings` dependency is declared.
 - **No extra libraries.** Config uses `java.util.Properties`; logging uses SLF4J from Fabric Loader; tests use JUnit 6; OpenGL uses LWJGL from Minecraft.
+- **Renderer coexistence.** `RendererCompatibility` detects Sodium, Embeddium, Rubidium, Iris, Oculus, and OptiFine. Barium 67 adds no loader conflict and restores raw OpenGL state so other renderers keep working.
 - **Fallback first.** Failed shader compile, failed mesh validation, stale generation, missing chunks, or a GL exception leaves the vanilla path active.
 - **No fabricated verification.** Build and unit tests pass; visual runtime verification and controlled benchmarks are still pending.

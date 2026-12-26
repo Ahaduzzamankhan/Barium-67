@@ -16,7 +16,7 @@ The mod icon is made from a vector source, [icon.svg](src/main/resources/assets/
 | Java | 25 (Temurin), release target 25 |
 | Graphics API | OpenGL only |
 
-## Current status: v0.1.0, custom OpenGL pipeline as an opt-in overlay
+## Current status: v0.1.1, custom OpenGL pipeline as an opt-in overlay
 
 Barium 67 now contains a working custom rendering pipeline in code: world extraction, greedy meshing on worker threads, GLSL shaders, OpenGL VBO/EBO uploads, and raw OpenGL draw submission. The complete list:
 
@@ -44,12 +44,14 @@ Barium 67 now contains a working custom rendering pipeline in code: world extrac
 
 ## Compatibility with Sodium and other renderer mods
 
-Barium 67 is **not compatible with Sodium, Embeddium, Rubidium, Iris, Oculus, or OptiFine** yet. They replace the same terrain rendering path, so running them together can cause crashes, visual errors, or wrong benchmark results.
+Barium 67 can load and run together with Sodium, Embeddium, Rubidium, Iris, Oculus, and OptiFine. It does not declare a loader conflict with them.
 
-- If another renderer mod is detected, Barium 67 logs a warning and keeps the experimental terrain overlay off. Vanilla and the other renderer stay active. Frame instrumentation still runs.
-- Test and benchmark each renderer separately.
+- Barium 67 detects these mod IDs at startup and logs coexistence mode. The other renderer stays active. Barium 67 only adds its optional overlay pass when `experimentalTerrainRenderer=true`.
+- OpenGL state is saved and restored around every upload, removal, shader reload, and draw call. This keeps the cached state used by Sodium, Iris, and Minecraft valid.
+- Shader packs that replace the pipeline in Iris/Oculus may not combine with the Barium 67 overlay. Keep the overlay off when a shader pack is active.
+- For clean benchmark numbers, still test each renderer in its own run.
 - Other mods that only add blocks, items, or entities are allowed. Modded blocks stay on the vanilla path unless they are full cubes with standard block models.
-- See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the full list.
+- See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for details.
 
 ## Important: OpenGL only
 
@@ -74,7 +76,7 @@ On Windows:
 gradlew.bat build
 ```
 
-Output: `build/libs/barium67-0.1.0.jar`.
+Output: `build/libs/barium67-0.1.1.jar`.
 
 Run the unit tests:
 
@@ -93,7 +95,7 @@ The development client uses the `run/` directory (ignored by Git). The mod write
 ## Install
 
 1. Install Fabric Loader 0.20.1 for Minecraft 26.4.1.
-2. Put Fabric API 0.170.1+26.4.1 and `barium67-0.1.0.jar` into the mods folder.
+2. Put Fabric API 0.170.0+26.4.1 or newer and `barium67-0.1.1.jar` into the mods folder.
 3. Start Minecraft, set Graphics API to OpenGL, and restart.
 
 ## Configuration
@@ -150,7 +152,7 @@ docs/                        architecture and compatibility notes
 | 4 | OpenGL renderer: VBO/EBO, GLSL shaders, uploads, draw submission, fallback | Done as opt-in overlay |
 | 5 | Performance: async meshing, priority scheduling, bounded queues, scratch pooling, memory monitoring | Done (incremental block-change rebuilds and profiler tuning remain) |
 | 6 | Visual compatibility: AO, color, cutout, translucent, simple fog, resource reload, entity visibility prep | Partial; texture atlas, full lighting, entities/block entities not replaced |
-| 7 | Benchmarks, leaks, reloads, v0.1 release | Partial; CSV report and FRAME_STATS exist, full Vanilla/Sodium comparison and visual runtime verification pending |
+| 7 | Benchmarks, leaks, reloads, v0.1 release | Partial; CSV report and FRAME_STATS exist, renderer coexistence is implemented, full Vanilla/Sodium comparison and visual runtime verification pending |
 
 ## Documentation
 

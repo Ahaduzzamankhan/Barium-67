@@ -55,7 +55,7 @@ public final class GlTerrainRenderer implements MeshUploadSink, AutoCloseable {
 		}
 
 		SectionGpu replacement = new SectionGpu();
-		try {
+		try (GlStateBackup ignored = GlStateBackup.capture()) {
 			for (MeshLayer layer : MeshLayer.values()) {
 				ChunkMesh mesh = result.mesh(layer);
 				if (mesh == null) {
@@ -68,15 +68,19 @@ public final class GlTerrainRenderer implements MeshUploadSink, AutoCloseable {
 				replacement.buffers[layer.ordinal()] = new GlChunkBuffer(mesh);
 			}
 		} catch (RuntimeException e) {
-			replacement.close();
+			try (GlStateBackup ignored = GlStateBackup.capture()) {
+				replacement.close();
+			}
 			Barium67.LOGGER.warn("GPU upload rejected for {}; keeping previous mesh or vanilla fallback", key, e);
 			return;
 		}
 
-		SectionGpu previous = sections.put(key, replacement);
-		generations.put(key, result.generation());
-		if (previous != null) {
-			previous.close();
+		try (GlStateBackup ignored = GlStateBackup.capture()) {
+			SectionGpu previous = sections.put(key, replacement);
+			generations.put(key, result.generation());
+			if (previous != null) {
+				previous.close();
+			}
 		}
 		uploadedMeshes++;
 	}
@@ -84,10 +88,12 @@ public final class GlTerrainRenderer implements MeshUploadSink, AutoCloseable {
 	@Override
 	public void remove(SectionKey key) {
 		requireRenderThread();
-		generations.remove(key);
-		SectionGpu previous = sections.remove(key);
-		if (previous != null) {
-			previous.close();
+		try (GlStateBackup ignored = GlStateBackup.capture()) {
+			generations.remove(key);
+			SectionGpu previous = sections.remove(key);
+			if (previous != null) {
+				previous.close();
+			}
 		}
 	}
 
@@ -97,12 +103,13 @@ public final class GlTerrainRenderer implements MeshUploadSink, AutoCloseable {
 	public int draw(TerrainRenderParams params) {
 		requireRenderThread();
 		if (closed || sections.isEmpty()) {
+			shaders.reloadIfRequested();
 			return 0;
 		}
-		shaders.reloadIfRequested();
 		int calls = 0;
 
 		try (GlStateBackup ignored = GlStateBackup.capture()) {
+			shaders.reloadIfRequested();
 			GL11.glEnable(GL11.GL_DEPTH_TEST);
 			GL11.glDepthFunc(GL11.GL_LEQUAL);
 			GL11.glDepthMask(true);
@@ -191,8 +198,10 @@ public final class GlTerrainRenderer implements MeshUploadSink, AutoCloseable {
 			return;
 		}
 		closed = true;
-		for (SectionGpu section : sections.values()) {
-			section.close();
+		try (GlStateBackup ignored = GlStateBackup.capture()) {
+			for (SectionGpu section : sections.values()) {
+				section.close();
+			}
 		}
 		sections.clear();
 		generations.clear();
