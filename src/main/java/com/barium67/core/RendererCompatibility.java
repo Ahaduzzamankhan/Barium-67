@@ -7,10 +7,10 @@ import java.util.function.Predicate;
 /**
  * Detects other renderer mods that may be installed alongside Barium 67.
  *
- * <p>Barium 67 never declares a loader conflict with these mods. Its custom terrain
- * pass runs after the vanilla/main pass, restores OpenGL state, and keeps the other
- * renderer active. When another renderer is present, the custom overlay is treated as
- * an optional extra pass rather than a replacement.</p>
+ * <p>Barium 67 never declares a loader conflict with these mods. When another renderer
+ * is present, Barium 67 runs in companion mode: the other renderer keeps terrain
+ * rendering, and Barium 67 turns off its overlay, mesh workers, and GPU buffers so it
+ * adds no rendering cost. Light frame statistics and benchmark reports stay active.</p>
  */
 public final class RendererCompatibility {
 	public static final List<String> KNOWN_RENDERER_MODS = List.of(
@@ -53,7 +53,7 @@ public final class RendererCompatibility {
 		if (otherRenderers == null || otherRenderers.isEmpty()) {
 			return "no other renderer mod detected";
 		}
-		return "coexistence mode with " + String.join(", ", otherRenderers)
-				+ "; the other renderer stays active and Barium 67 only adds its optional overlay pass";
+		return "companion mode with " + String.join(", ", otherRenderers)
+				+ "; the other renderer keeps terrain rendering and Barium 67 keeps its overlay and mesh workers off to protect frame rate";
 	}
 }

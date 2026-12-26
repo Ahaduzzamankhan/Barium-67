@@ -16,7 +16,7 @@ The mod icon is made from a vector source, [icon.svg](src/main/resources/assets/
 | Java | 25 (Temurin), release target 25 |
 | Graphics API | OpenGL only |
 
-## Current status: v0.1.1, custom OpenGL pipeline as an opt-in overlay
+## Current status: v0.1.2, custom OpenGL pipeline as an opt-in overlay
 
 Barium 67 now contains a working custom rendering pipeline in code: world extraction, greedy meshing on worker threads, GLSL shaders, OpenGL VBO/EBO uploads, and raw OpenGL draw submission. The complete list:
 
@@ -44,13 +44,14 @@ Barium 67 now contains a working custom rendering pipeline in code: world extrac
 
 ## Compatibility with Sodium and other renderer mods
 
-Barium 67 can load and run together with Sodium, Embeddium, Rubidium, Iris, Oculus, and OptiFine. It does not declare a loader conflict with them.
+Barium 67 works alongside Sodium, Embeddium, Rubidium, Iris, Oculus, and OptiFine. It does not declare a loader conflict with them.
 
-- Barium 67 detects these mod IDs at startup and logs coexistence mode. The other renderer stays active. Barium 67 only adds its optional overlay pass when `experimentalTerrainRenderer=true`.
-- OpenGL state is saved and restored around every upload, removal, shader reload, and draw call. This keeps the cached state used by Sodium, Iris, and Minecraft valid.
-- Shader packs that replace the pipeline in Iris/Oculus may not combine with the Barium 67 overlay. Keep the overlay off when a shader pack is active.
-- For clean benchmark numbers, still test each renderer in its own run.
-- Other mods that only add blocks, items, or entities are allowed. Modded blocks stay on the vanilla path unless they are full cubes with standard block models.
+- **Companion mode:** when one of these mods is present, that mod keeps terrain rendering. Barium 67 turns off its overlay, mesh workers, and GPU buffers. It adds no duplicate terrain and no extra render work, so it does not lower the other mod's FPS.
+- **What Barium still does:** light frame statistics (`FRAME_STATS`) and the shutdown benchmark report stay active. You can turn them off with `frameInstrumentation=false` and `writeBenchmarkReport=false` for zero Barium work.
+- **No FPS gain from Barium in companion mode:** Sodium and similar mods provide the FPS gain. Barium does not claim to make them faster. Do not run two terrain renderers at once.
+- **Without other renderers:** `experimentalTerrainRenderer=true` enables Barium 67's own experimental overlay. It is off by default.
+- **Iris/Oculus shader packs:** Barium's overlay never runs when Iris or Oculus is present, so shader packs are not disturbed.
+- Other mods that only add blocks, items, or entities are allowed.
 - See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for details.
 
 ## Important: OpenGL only
@@ -76,7 +77,7 @@ On Windows:
 gradlew.bat build
 ```
 
-Output: `build/libs/barium67-0.1.1.jar`.
+Output: `build/libs/barium67-0.1.2.jar`.
 
 Run the unit tests:
 
@@ -95,7 +96,7 @@ The development client uses the `run/` directory (ignored by Git). The mod write
 ## Install
 
 1. Install Fabric Loader 0.20.1 for Minecraft 26.4.1.
-2. Put Fabric API 0.170.0+26.4.1 or newer and `barium67-0.1.1.jar` into the mods folder.
+2. Put Fabric API 0.170.0+26.4.1 or newer and `barium67-0.1.2.jar` into the mods folder. For Sodium to give its FPS gain, also put Sodium for 26.4.1 in the mods folder.
 3. Start Minecraft, set Graphics API to OpenGL, and restart.
 
 ## Configuration
@@ -108,7 +109,7 @@ The development client uses the `run/` directory (ignored by Git). The mod write
 | `frameInstrumentation` | `true` | Record frame time, world render time, camera and visible sections. |
 | `logIntervalSeconds` | `10` | Seconds between `FRAME_STATS` log lines (clamped to 1..3600). |
 | `frameWindow` | `4096` | Number of samples in the rolling statistics window (clamped to 64..65536). |
-| `experimentalTerrainRenderer` | `false` | Enable the experimental custom terrain overlay. Needs OpenGL backend. |
+| `experimentalTerrainRenderer` | `false` | Enable the experimental custom terrain overlay. Needs OpenGL backend and no other renderer mod. Ignored in companion mode. |
 | `extractionRadius` | `2` | Chunk radius around the camera to extract (clamped to 1..8). |
 | `extractionBudgetSections` | `2` | Maximum sections extracted per client tick (clamped to 1..64). |
 | `writeBenchmarkReport` | `true` | Write a benchmark CSV at shutdown to `benchmark-results/`. |
@@ -152,7 +153,7 @@ docs/                        architecture and compatibility notes
 | 4 | OpenGL renderer: VBO/EBO, GLSL shaders, uploads, draw submission, fallback | Done as opt-in overlay |
 | 5 | Performance: async meshing, priority scheduling, bounded queues, scratch pooling, memory monitoring | Done (incremental block-change rebuilds and profiler tuning remain) |
 | 6 | Visual compatibility: AO, color, cutout, translucent, simple fog, resource reload, entity visibility prep | Partial; texture atlas, full lighting, entities/block entities not replaced |
-| 7 | Benchmarks, leaks, reloads, v0.1 release | Partial; CSV report and FRAME_STATS exist, renderer coexistence is implemented, full Vanilla/Sodium comparison and visual runtime verification pending |
+| 7 | Benchmarks, leaks, reloads, v0.1 release | Partial; CSV report and FRAME_STATS exist, Sodium companion mode is implemented, full Vanilla/Sodium comparison and visual runtime verification pending |
 
 ## Documentation
 

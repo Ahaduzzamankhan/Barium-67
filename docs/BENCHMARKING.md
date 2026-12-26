@@ -10,7 +10,7 @@ Performance must be measured, not guessed. Barium 67 does not publish fabricated
 | Sodium (version matched to 26.4.x) | Competitive reference |
 | Barium 67 | Candidate |
 
-Barium 67 can load alongside Sodium, Embeddium, Rubidium, Iris, Oculus, and OptiFine. For benchmark comparisons, run each renderer in its own setup anyway. Running both renderers together measures their combined overlay, not a replacement renderer.
+Barium 67 can load alongside Sodium, Embeddium, Rubidium, Iris, Oculus, and OptiFine in companion mode. In companion mode Barium 67 draws no terrain and starts no mesh workers, so the other renderer keeps its own FPS. Barium's frame statistics still measure the combined game, which is useful for checking that companion mode adds no slowdown. For renderer comparisons, run each terrain renderer in its own setup.
 
 **Important:** in v0.1.0 the Barium 67 custom pipeline is an experimental **overlay**. Vanilla terrain still renders underneath, so current numbers measure instrumentation overhead plus optional overlay cost. They must not be presented as a replacement-renderer speedup. Meaningful comparisons need a release that replaces vanilla terrain.
 

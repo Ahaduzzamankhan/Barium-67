@@ -3,7 +3,7 @@
 	"id": "barium67",
 	"version": "${version}",
 	"name": "Barium 67",
-	"description": "A custom OpenGL rendering engine for Minecraft 26.4.1. Includes instrumentation, greedy meshing, GLSL shaders, and an opt-in experimental terrain overlay with safe vanilla fallback.",
+	"description": "A custom OpenGL rendering engine for Minecraft 26.4.1. Includes frame instrumentation, greedy meshing, GLSL shaders, an opt-in experimental terrain overlay, and companion mode for Sodium and other renderers.",
 	"authors": [
 		"Barium 67 contributors"
 	],

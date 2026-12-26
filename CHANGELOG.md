@@ -2,6 +2,14 @@
 
 All notable changes to Barium 67 are recorded here.
 
+## [0.1.2] - 2026-12-26
+
+### Changed
+
+- Renderer coexistence is now **companion mode**. When Sodium, Embeddium, Rubidium, Iris, Oculus, OptiFine, or OptiFabric is loaded, Barium 67 keeps the other renderer active and does no custom terrain rendering: no overlay, no mesh workers, no GPU buffers, and no draw callbacks. This protects the other renderer's FPS.
+- `experimentalTerrainRenderer=true` is ignored in companion mode.
+- README and docs explain that Sodium and similar mods provide the FPS gain, while Barium only adds optional light statistics and benchmark reporting.
+
 ## [0.1.1] - 2026-12-26
 
 ### Added

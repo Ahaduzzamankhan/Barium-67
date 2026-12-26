@@ -16,6 +16,10 @@ class RendererCompatibilityTest {
 		List<String> found = RendererCompatibility.detect(loaded::contains);
 		assertEquals(List.of("sodium", "iris"), found);
 		assertTrue(RendererCompatibility.hasOtherRenderer(loaded::contains));
+		String mode = RendererCompatibility.describeCoexistence(found);
+		assertTrue(mode.contains("companion mode"));
+		assertTrue(mode.contains("sodium"));
+		assertTrue(mode.contains("overlay and mesh workers off"));
 	}
 
 	@Test
