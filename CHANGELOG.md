@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to Barium 67 are recorded here.
+
+## [0.1.0] - 2026-12-26
+
+### Added
+
+- Fabric mod project for Minecraft 26.4.1 with Loom 1.20.2, Gradle 9.9.4, Java 25, Fabric Loader 0.20.1, and Fabric API 0.170.1+26.4.1.
+- Common and client entrypoints with SLF4J logging.
+- Mixin configuration for client-side instrumentation.
+- `BariumEngine` lifecycle with Fabric API `CLIENT_STARTED` and `CLIENT_STOPPING` hooks.
+- Runtime backend/capability detection using `RenderSystem.tryGetDevice()`, `DeviceInfo.backendName()`, and LWJGL OpenGL queries (render thread and OpenGL backend only).
+- Safe fallback that disables custom rendering on Vulkan without touching vanilla behavior.
+- Frame-time and world-render-time instrumentation through mixins on `Minecraft.runTick(Z)V` and `LevelRenderer.render(...)V`.
+- Camera state capture from vanilla `CameraRenderState` and visible section counting via `LevelRenderer.visibleSections()`.
+- Bounded `FrameTimeTracker` with average FPS, 1% low FPS, p99 and max frame time; no per-frame allocation.
+- `barium67.properties` configuration with clamped values, including experimental terrain options.
+- World module: `SectionKey`, `SectionSnapshot`, `SectionSnapshotBuilder`, `Frustum`, `VisibilityTracker`, and `MinecraftSectionExtractor` using real 26.4.1 world APIs.
+- Mesh module: `GreedyMesher` with face culling, greedy merging, per-corner AO, material/color/light keys and SOLID/CUTOUT/TRANSLUCENT layers; 16-byte `VertexFormat`; `MeshValidator`; bounded `MeshScheduler` with camera-distance priority, generation IDs, and worker threads; `MeshScratchPool` and `AllocationMonitor`.
+- Shader module: GLSL 330 terrain, cutout, translucent, and entity shaders; include resolver; compile/link cache; lazy reload on resource reload; fallback on failure.
+- GPU module: `GlCapabilities`, `GlStateBackup`, `GlChunkBuffer` (VBO/EBO), `GpuUploadQueue` (bounded, time-budgeted), `GlTerrainRenderer` (upload, generation checks, state save/restore, per-layer draw).
+- `TerrainIntegration`: opt-in experimental custom terrain overlay via `experimentalTerrainRenderer=true`, using `ClientTickEvents.END_CLIENT_TICK`, Fabric `LevelRenderEvents.AFTER_RENDER_PASS`, and a resource reload listener. Vanilla terrain remains enabled.
+- Entity visibility preparation (`EntityVisibilityPreparer`) with tests; entity drawing stays vanilla.
+- Benchmark CSV session report written at shutdown (`benchmark-results/`) with frame, world-render, mesh, upload, GPU-memory, heap, and GC data; `FRAME_STATS` extended with mesh/upload/GPU fields.
+- JUnit 6 unit tests for frame statistics, config, backend classification, section keys/snapshots, frustum, visibility, greedy meshing, vertex format, mesh validation, scheduler, upload queue, benchmark report writer, shader include resolver, and entity visibility preparation.
+- GitHub Actions CI for Linux and Windows, plus tag-based release workflow.
+- Architecture, rendering, memory, benchmarking, and compatibility documentation.
+
+### Known limitations
+
+- Custom terrain rendering is an experimental opt-in overlay after the vanilla pass; it does not replace vanilla terrain and may show double geometry or z-fighting.
+- Appearance is approximate: map colors instead of textures, simplified lighting, geometric AO, and simple fog.
+- Only full-cube model blocks are meshed; fluids, block entities, and non-cube shapes stay vanilla.
+- No block-change incremental rebuild; in-range sections refresh every 600 ticks.
+- No controlled Vanilla/Sodium benchmark comparison has been run.
+- Runtime visual behavior of the overlay has not yet been verified in a running client on a GPU in the development environment.
+- OpenGL backend only; Minecraft 26.4 defaults to Vulkan.

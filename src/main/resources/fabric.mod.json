@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "barium67",
+	"version": "${version}",
+	"name": "Barium 67",
+	"description": "A high-performance OpenGL rendering engine for Minecraft 26.4.1. Phase 1-2 foundation: engine lifecycle, capability detection, and frame-time instrumentation. Vanilla rendering is preserved.",
+	"authors": [
+		"Barium 67 contributors"
+	],
+	"contact": {
+		"homepage": "https://github.com/Ahaduzzamankhan/Barium-67",
+		"sources": "https://github.com/Ahaduzzamankhan/Barium-67"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"com.barium67.Barium67"
+		],
+		"client": [
+			"com.barium67.Barium67Client"
+		]
+	},
+	"mixins": [
+		{
+			"config": "barium67.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": ">=0.170.1"
+	}
+}
